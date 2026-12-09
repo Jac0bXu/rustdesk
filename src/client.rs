@@ -4484,6 +4484,9 @@ pub fn auto_login(p: String, pi: &PeerInfo, interface: impl Interface) {
 fn is_peer_handling_os_login(pi: &PeerInfo) -> bool {
     (pi.platform == crate::common::PLATFORM_WINDOWS || pi.platform == crate::common::PLATFORM_MACOS)
         && hbb_common::get_version_number(&pi.version) >= hbb_common::get_version_number("1.5.1")
+        || (pi.platform == crate::common::PLATFORM_LINUX
+            && hbb_common::get_version_number(&pi.version)
+                >= hbb_common::get_version_number("1.5.6"))
 }
 
 #[derive(Copy, Clone)]
@@ -5826,6 +5829,18 @@ mod auto_login_tests {
 
         assert!(hidden.is_empty());
         assert_eq!(visible, "saved");
+    }
+
+    #[test]
+    fn linux_peers_check_their_screen_before_auto_login_from_1_5_6() {
+        let peer = |version: &str| PeerInfo {
+            platform: crate::common::PLATFORM_LINUX.into(),
+            version: version.into(),
+            ..Default::default()
+        };
+
+        assert!(!is_peer_handling_os_login(&peer("1.5.5")));
+        assert!(is_peer_handling_os_login(&peer("1.5.6")));
     }
 }
 

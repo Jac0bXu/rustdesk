@@ -1786,6 +1786,11 @@ pub fn is_locked() -> bool {
     is_session_locked(session)
 }
 
+/// Auto Login types the password only when this is true.
+pub fn is_logon_screen() -> bool {
+    is_prelogin() || is_locked()
+}
+
 pub fn is_root() -> bool {
     crate::username() == "root"
 }
