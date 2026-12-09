@@ -1786,9 +1786,10 @@ pub fn is_locked() -> bool {
     is_session_locked(session)
 }
 
-/// Auto Login types the password only when this is true.
+/// Auto Login types the password only when this is true. A Flatpak build cannot reach the host's
+/// loginctl to check, so it types as before.
 pub fn is_logon_screen() -> bool {
-    is_prelogin() || is_locked()
+    is_flatpak() || is_prelogin() || is_locked()
 }
 
 pub fn is_root() -> bool {
