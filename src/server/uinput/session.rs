@@ -221,4 +221,9 @@ impl Connection {
     pub(super) async fn send(&mut self, data: &Data) -> ResultType<()> {
         self.stream.send(data).await
     }
+
+    /// For the privacy mode input grab, which ends itself when the session changes.
+    pub(super) fn into_parts(self) -> (ipc::Connection, SessionChanges) {
+        (self.stream, self.changes)
+    }
 }

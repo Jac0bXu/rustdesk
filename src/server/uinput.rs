@@ -1236,14 +1236,20 @@ pub mod service {
 
     /// Start the privacy mode input grab service.
     #[tokio::main(flavor = "current_thread")]
-    pub async fn start_service_privacy_input() {
+    pub(crate) async fn start_service_privacy_input(changes: SessionChanges) {
         use crate::privacy_mode::linux_wayland;
         log::info!("start privacy mode input grab service");
         start_service(
             linux_wayland::IPC_POSTFIX_INPUT_GRAB,
-            linux_wayland::service::spawn_handler,
+            changes,
+            spawn_privacy_input_handler,
         )
         .await;
+    }
+
+    fn spawn_privacy_input_handler(stream: Connection) {
+        let (stream, changes) = stream.into_parts();
+        crate::privacy_mode::linux_wayland::service::spawn_handler(stream, changes);
     }
 
     pub fn stop_service_keyboard() {

@@ -864,6 +864,7 @@ fn start_uinput_service(control: uinput_session::SessionChanges) {
     use crate::server::uinput::service;
     let keyboard = control.clone();
     let mouse = control.clone();
+    let privacy_input = control.clone();
     std::thread::spawn(move || {
         service::start_service_control(control);
     });
@@ -873,8 +874,8 @@ fn start_uinput_service(control: uinput_session::SessionChanges) {
     std::thread::spawn(move || {
         service::start_service_mouse(mouse);
     });
-    std::thread::spawn(|| {
-        service::start_service_privacy_input();
+    std::thread::spawn(move || {
+        service::start_service_privacy_input(privacy_input);
     });
 }
 

@@ -516,8 +516,12 @@ pub mod service {
     ];
 
     /// Replies `Data::Empty` once every local input device is grabbed. The connection is dropped
-    /// without a reply if that fails, and dropped later if a device cannot be grabbed.
-    pub(crate) fn spawn_handler(mut stream: ipc::Connection) {
+    /// without a reply if that fails, and dropped later if a device cannot be grabbed or the active
+    /// desktop session changes.
+    pub(crate) fn spawn_handler(
+        mut stream: ipc::Connection,
+        mut session_changes: crate::server::uinput::session::SessionChanges,
+    ) {
         tokio::spawn(async move {
             let (ready_tx, ready_rx) = tokio::sync::oneshot::channel();
             let (ended_tx, ended_rx) = tokio::sync::oneshot::channel::<()>();
@@ -530,6 +534,7 @@ pub mod service {
                 hbb_common::allow_err!(stream.send(&Data::Empty).await);
                 tokio::select! {
                     _ = ended_rx => {}
+                    _ = session_changes.changed() => {}
                     _ = async { while let Ok(Some(_)) = stream.next().await {} } => {}
                 }
             }
